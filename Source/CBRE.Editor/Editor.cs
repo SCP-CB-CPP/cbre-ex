@@ -125,9 +125,17 @@ namespace CBRE.Editor
 			{
 				TaskbarManager.Instance.ApplicationId = FileTypeRegistration.ProgramId;
 
-				_jumpList = JumpList.CreateJumpList();
-				_jumpList.KnownCategoryToDisplay = JumpListKnownCategoryType.Recent;
-				_jumpList.Refresh();
+				try
+				{
+					_jumpList = JumpList.CreateJumpList();
+					_jumpList.KnownCategoryToDisplay = JumpListKnownCategoryType.Recent;
+					_jumpList.Refresh();
+				}
+				catch
+				{
+					// Doesn't work on Linux.
+					_jumpList = null;
+				}
 			}
 
 			UpdateDocumentTabs();
@@ -774,7 +782,7 @@ namespace CBRE.Editor
 
 		private void RecentFile(string path)
 		{
-			if (TaskbarManager.IsPlatformSupported)
+			if (_jumpList != null)
 			{
 				//Elevation.RegisterFileType(System.IO.Path.GetExtension(path));
 				JumpList.AddToRecent(path);
